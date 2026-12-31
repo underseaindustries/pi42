@@ -164,7 +164,7 @@
     <div class="zeile"><label for="pulsZerr">Distortion</label><input type="range" id="pulsZerr" min="0" max="100" step="5" value="70" title="Verzerrt Grundton, Bassdrum und Becken des Pulses"><output id="pulsZerrVal">70 %</output></div>
     <div class="zeile"><label for="pulsKamm">Kammfilter</label><input type="range" id="pulsKamm" min="0" max="95" step="5" value="70" title="Ein Kammfilter, der in 29 Sekunden langsam über den Puls hin und her wandert"><output id="pulsKammVal">70 %</output></div>
     <div class="zeile"><label class="wahl" title="Rauschen, Knistern und ab und zu ein kleiner Tonfehler"><input type="checkbox" id="lofi" checked>Lo-Fi</label><input type="range" id="lofiStaerke" min="0" max="100" step="5" value="50" aria-label="Stärke der Tonfehler" title="Mehr heißt häufiger und deutlicher"><output id="lofiStaerkeVal">50 %</output></div>
-    <div class="zeile"><label class="wahl" title="Wird nach dieser Zeit 30 Minuten lang leiser und hört dann auf"><input type="checkbox" id="fadeOut">Fade-out</label><input type="range" id="fadeStunden" min="0.5" max="12" step="0.5" value="8" aria-label="Stunden bis zum Fade-out" title="Stunden bis zum Fade-out, gezählt ab jetzt"><output id="fadeStundenVal">8 h</output></div>
+    <div class="zeile"><label for="fadeStunden">Fade-out</label><input type="range" id="fadeStunden" min="0.5" max="12" step="0.5" value="8" aria-label="Stunden bis zum Fade-out" title="Stunden bis zum Fade-out, gezählt ab jetzt"><output id="fadeStundenVal">8 h</output><label class="knopf" title="Fade-out: wird nach dieser Zeit 30 Minuten lang leiser und hört dann auf"><input type="checkbox" id="fadeOut" aria-label="Fade-out"><svg viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></label></div>
     <div class="zeile"><label class="wahl" title="Ein Klick auf eine Zahl lässt ihren Ton leise erklingen"><input type="checkbox" id="zahlenSpielen" checked>Zahlen spielen</label></div>
   </section>
 
@@ -531,7 +531,7 @@ function uebernehmeRegler() {
   for (const el of document.querySelectorAll("section.ton")) el.hidden = ruhig() !== (el.id === "ruhigGruppe");
   for (const el of document.querySelectorAll(".nurNormal")) el.hidden = ruhig(); // „Ruhig“ hat seinen eigenen Kammfilter
   for (const [id, regler, einheit = " %"] of [["puls", "pulsLaut"], ["puls", "pulsLuecken"], ["puls", "pulsZerr"], ["puls", "pulsKamm"], ["lofi", "lofiStaerke"], ["fadeOut", "fadeStunden", " h"]]) {
-    document.getElementById(regler).disabled = !document.getElementById(id).checked;
+    document.getElementById(regler).disabled = id !== "fadeOut" && !document.getElementById(id).checked;
     document.getElementById(regler + "Val").textContent = document.getElementById(regler).value.replace(".", ",") + einheit;
   }
   document.getElementById("doppelFeld").classList.toggle("spielbar", ruhig() && document.getElementById("zahlenSpielen").checked);
@@ -2076,7 +2076,8 @@ document.getElementById("zufallsTon2").onchange = toggleZufallsTon2;
 document.getElementById("filterModulieren").onchange = toggleFilterModulieren;
 document.getElementById("halbesTempo").onchange = stelleTempo;
 document.getElementById("pulsLuecken").oninput = schneideNeu;
-document.getElementById("fadeOut").onchange = document.getElementById("fadeStunden").oninput = zaehleNeu;
+document.getElementById("fadeOut").onchange = zaehleNeu;
+document.getElementById("fadeStunden").oninput = () => { document.getElementById("fadeOut").checked = true; zaehleNeu(); };
 document.getElementById("ruhig").onchange = () => { uebernehmeRegler(); stelleTempo(); };
 
 function setzeDefaults() {
